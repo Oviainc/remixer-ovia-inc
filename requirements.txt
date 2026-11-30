@@ -1,0 +1,5 @@
+# CPU builds of torch are enough; on a GPU machine install the CUDA build instead.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.1
+torchaudio>=2.1
+audiocraft>=1.3

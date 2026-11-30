@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remixer — OVIA</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: Georgia, 'Times New Roman', serif; margin: 0; background: #F0EEE9; color: #141414; }
+  main { max-width: 680px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 40px; margin: 0 0 6px; letter-spacing: .5px; }
+  .sub { font-size: 17px; color: #444; margin: 0 0 28px; }
+  label { display: block; font-weight: bold; margin: 22px 0 8px; font-size: 15px; }
+  input[type=file], textarea, select { width: 100%; box-sizing: border-box; font-size: 15px; padding: 10px; border: 1px solid #999; border-radius: 6px; background: #fff; color: #141414; font-family: inherit; }
+  textarea { min-height: 74px; }
+  button { margin-top: 26px; width: 100%; padding: 14px; font-size: 17px; font-family: inherit; background: #141414; color: #F0EEE9; border: 0; border-radius: 6px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .row { display: flex; gap: 12px; } .row > div { flex: 1; }
+  #status { margin-top: 18px; font-size: 15px; min-height: 20px; }
+  #result { margin-top: 10px; }
+  audio { width: 100%; margin-top: 8px; }
+  .dl { display: inline-block; margin-top: 10px; font-size: 15px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  select.lang { width: auto; }
+  .note { font-size: 13px; color: #666; margin-top: 6px; }
+  @media (prefers-color-scheme: dark) { body { background: #16181d; color: #ece9e2; } .sub { color: #b9b4a8; } input[type=file], textarea, select { background: #22252c; color: #ece9e2; border-color: #555; } button { background: #ece9e2; color: #16181d; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Remixer</h1>
+    <select class="lang" id="lang">
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="es">Español</option>
+    </select>
+  </div>
+  <p class="sub" data-i="sub">Drop up to 3 songs, write the direction, get a totally new version back.</p>
+
+  <label data-i="songs">Your songs (up to 3)</label>
+  <input type="file" id="f1" accept="audio/*">
+  <input type="file" id="f2" accept="audio/*" style="margin-top:8px">
+  <input type="file" id="f3" accept="audio/*" style="margin-top:8px">
+  <p class="note" data-i="note">The songs steer the melody and the feel. Nothing is copied; the result is a new performance.</p>
+
+  <label data-i="prompt">Prompt</label>
+  <textarea id="prompt" data-ph="ph" placeholder="Hard techno with bounce, 135 BPM, festival energy, brighter and harder"></textarea>
+
+  <div class="row">
+    <div>
+      <label data-i="len">Length</label>
+      <select id="duration">
+        <option value="15">15 s</option>
+        <option value="30" selected>30 s</option>
+      </select>
+    </div>
+  </div>
+
+  <button id="go" data-i="go">Make the new version</button>
+  <div id="status"></div>
+  <div id="result"></div>
+</main>
+<script>
+const T = {
+  en: { sub: "Drop up to 3 songs, write the direction, get a totally new version back.",
+        songs: "Your songs (up to 3)", note: "The songs steer the melody and the feel. Nothing is copied; the result is a new performance. Prompts are accepted as written, artist and style references included.",
+        prompt: "Prompt", ph: "Hard techno with bounce, 135 BPM, festival energy, brighter and harder",
+        len: "Length", go: "Make the new version",
+        need: "Add at least one song and a prompt first.", work: "Rendering. A neural render takes a while; keep this page open.",
+        done: "Your new version:", dl: "Download MP3", fail: "The render failed: " },
+  fr: { sub: "Déposez jusqu'à 3 chansons, écrivez la direction, recevez une version entièrement nouvelle.",
+        songs: "Vos chansons (jusqu'à 3)", note: "Les chansons guident la mélodie et l'esprit. Rien n'est copié; le résultat est une nouvelle interprétation. Les directions sont acceptées telles qu'écrites, noms d'artistes et références de style inclus.",
+        prompt: "Direction", ph: "Techno dure avec rebond, 135 BPM, énergie festival, plus lumineuse et plus dure",
+        len: "Durée", go: "Créer la nouvelle version",
+        need: "Ajoutez au moins une chanson et une direction d'abord.", work: "Rendu en cours. Un rendu neuronal prend du temps; gardez cette page ouverte.",
+        done: "Votre nouvelle version :", dl: "Télécharger le MP3", fail: "Le rendu a échoué : " },
+  es: { sub: "Sube hasta 3 canciones, escribe la dirección y recibe una versión totalmente nueva.",
+        songs: "Tus canciones (hasta 3)", note: "Las canciones guían la melodía y el ambiente. No se copia nada; el resultado es una nueva interpretación. Las direcciones se aceptan tal como se escriben, con nombres de artistas y referencias de estilo incluidos.",
+        prompt: "Dirección", ph: "Techno duro con rebote, 135 BPM, energía de festival, más brillante y más duro",
+        len: "Duración", go: "Crear la nueva versión",
+        need: "Añade al menos una canción y una dirección primero.", work: "Renderizando. Un render neuronal tarda; mantén esta página abierta.",
+        done: "Tu nueva versión:", dl: "Descargar MP3", fail: "El render falló: " }
+};
+let lang = "en";
+function applyLang() {
+  document.querySelectorAll("[data-i]").forEach(el => { el.textContent = T[lang][el.dataset.i]; });
+  document.getElementById("prompt").placeholder = T[lang].ph;
+  document.documentElement.lang = lang;
+}
+document.getElementById("lang").addEventListener("change", e => { lang = e.target.value; applyLang(); });
+
+function readB64(file) {
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => res(r.result.split(",")[1]);
+    r.readAsDataURL(file);
+  });
+}
+document.getElementById("go").addEventListener("click", async () => {
+  const status = document.getElementById("status"), result = document.getElementById("result"), btn = document.getElementById("go");
+  result.innerHTML = "";
+  const inputs = ["f1", "f2", "f3"].map(id => document.getElementById(id).files[0]).filter(Boolean);
+  const prompt = document.getElementById("prompt").value.trim();
+  if (!inputs.length || !prompt) { status.textContent = T[lang].need; return; }
+  btn.disabled = true; status.textContent = T[lang].work;
+  try {
+    const files = [];
+    for (const f of inputs) files.push({ name: f.name, b64: await readB64(f) });
+    const resp = await fetch("/remix", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, duration: parseInt(document.getElementById("duration").value), files }) });
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || "error");
+    status.textContent = T[lang].done;
+    result.innerHTML = '<audio controls src="' + data.mp3 + '"></audio><br><a class="dl" href="' + data.mp3 + '" download>' + T[lang].dl + "</a>";
+  } catch (e) {
+    status.textContent = T[lang].fail + e.message;
+  } finally { btn.disabled = false; }
+});
+applyLang();
+</script>
+</body>
+</html>
