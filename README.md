@@ -42,10 +42,10 @@ python3 engine.py song1.mp3 song2.mp3 --prompt "hard techno with bounce, brighte
 
 ## Files
 
-- `index.html` — the page (English, French, Spanish picker built in)
-- `server.py` — serves the page and runs renders (`POST /remix`)
-- `engine.py` — the neural remix engine (MusicGen melody, small fallback)
-- `requirements.txt` — Python dependencies
+- `index.html`, the page (English, French, Spanish picker built in)
+- `server.py`, serves the page and runs renders (`POST /remix`)
+- `engine.py`, the neural remix engine (MusicGen melody, small fallback)
+- `requirements.txt`, Python dependencies
 
 - **Prompts are accepted as written.** Artist names, style references and any other direction in the prompt go to the model as-is; the app does not block or rewrite prompts.
 ## Honest limits
