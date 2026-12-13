@@ -45,10 +45,10 @@ python3 engine.py chanson1.mp3 chanson2.mp3 --prompt "techno dure avec rebond, p
 
 ## Fichiers
 
-- `index.html` — la page (sélecteur anglais, français, espagnol intégré)
-- `server.py` — sert la page et lance les rendus (`POST /remix`)
-- `engine.py` — le moteur de remix neuronal (MusicGen Melody, repli small)
-- `requirements.txt` — dépendances Python
+- `index.html`, la page (sélecteur anglais, français, espagnol intégré)
+- `server.py`, sert la page et lance les rendus (`POST /remix`)
+- `engine.py`, le moteur de remix neuronal (MusicGen Melody, repli small)
+- `requirements.txt`, dépendances Python
 
 - **Les directions sont acceptées telles qu'écrites.** Les noms d'artistes, les références de style et toute autre direction passent au modèle tels quels; l'application ne bloque ni ne réécrit les directions.
 ## Limites honnêtes
